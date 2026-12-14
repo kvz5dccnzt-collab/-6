@@ -82,7 +82,7 @@ body{margin:0}
 <p id="net">接続中…</p><p id="msg" role="status"></p>
 <nav id="tabs"><button data-t="quest" aria-pressed="true">クエスト</button><button data-t="make">つくる</button><button data-t="world">マイステージ</button><button data-t="rank">ランキング</button><button data-t="gacha">ガチャ</button></nav>
 
-<section id="quest"><h2>時計仕掛けの旅路</h2><p class="mute">CLOCKWORK ODYSSEY　止まった大時計と、散らばった20の歯車。<br><small>デモ版なので、全20ステージを最初から遊べます。</small></p><ul class="list" id="qlist"></ul></section>
+<section id="quest"><h2>時計仕掛けの旅路</h2><p class="mute">CLOCKWORK ODYSSEY　止まった大時計と、散らばった40の歯車。<br><small>デモ版なので、全40ステージを最初から遊べます。</small></p><ul class="list" id="qlist"></ul></section>
 
 <section id="make" hidden>
 <div class="row"><input id="sname" class="grow" maxlength="24" placeholder="ステージ名" aria-label="ステージ名"><label for="bgsel"><small>背景</small></label><select id="bgsel"></select></div>
@@ -109,7 +109,7 @@ body{margin:0}
 
 <section id="talk" hidden><h2>チャット</h2><div id="chat" aria-live="polite"></div><form class="row" id="tform"><input id="ttext" class="grow" maxlength="150" placeholder="メッセージ" aria-label="メッセージ"><button class="pri">送る</button></form></section>
 
-<section id="gacha" hidden><h2>スキンガチャ</h2><p class="mute">1時間に1回、回せます。ダブりはポイントになります。</p>
+<section id="gacha" hidden><h2>スキンガチャ</h2><p class="mute">1時間に1回、回せます。</p>
 <div id="gbig"></div><p id="gmsg" role="status" style="min-height:1.6em"></p>
 <div class="row"><button class="pri" id="groll">ガチャを回す</button><small id="gwait" class="mute"></small></div>
 <h3 style="margin-top:16px">もっているスキン</h3><div class="skins" id="skins"></div></section>
@@ -498,6 +498,247 @@ const QUEST=[
 ".H............H.",
 ".HS..^^..T....H.",
 "################")}
+,
+{id:'q21',head:'第五幕　裏文字盤 / REVERSE',name:'毒沼のぼり',bg:5,story:'毒の沼を渡る足場は、どれも頼りない。空と地の境目を、一歩ずつ。',rows:M("................",
+".G..............",
+"###.............",
+"...^............",
+"....CC..........",
+"......ZZ..F.....",
+"............^.Q.",
+"..........II....",
+"........F.......",
+".....CC.........",
+".S..............",
+"###PPPPPPPPPPPPP")},
+{id:'q22',name:'ねじれ時計塔',bg:2,story:'塔は三度ねじれている。ハシゴと橋と、狙う大砲。',rows:M("................",
+"..............G.",
+"#H.ZZ.ZZ..ZZ####",
+".H..............",
+".H.............Q",
+".H..............",
+".H>>>>..>>>>>H..",
+".............H..",
+"...F.........H..",
+".............H..",
+".S...F.......H..",
+"##PP#PP#PP#PP###")},
+{id:'q23',name:'水底のばね',bg:1,story:'深く潜って、大きく跳ぶ。上で待つのは、触れてはいけない棘。',rows:M("................",
+".............G..",
+".............###",
+"...........Z...Q",
+"........T.......",
+".......BBBBB....",
+"...............Q",
+".......F........",
+"................",
+"....~~~~~~......",
+".S..~~^^~~..J...",
+"################")},
+{id:'q24',name:'逆回りの針',bg:3,story:'針は逆に回り、足場は時の流れに逆らう。',rows:M("................",
+"...G............",
+"..BBB...........",
+".........T......",
+"........BBB.....",
+".CCC......F.....",
+"................",
+".......##.F...^.",
+"............CCC.",
+"...............Q",
+".S.....BB.......",
+"###PPPPPPPPPPPPP")},
+{id:'q25',name:'欠けた秒針',bg:6,story:'止まった秒針の代わりに、あなたが刻め。',rows:M("................",
+"...G............",
+"..BBB...........",
+".......^E.......",
+".......BBB.F....",
+".............Z..",
+"...........F....",
+"........ZZ......",
+".............BB.",
+"...............Q",
+".S.^^^^III^^^^^^",
+"################")},
+{id:'q26',head:'第六幕　凍てつく刻 / FROSTBITE',name:'螺旋階段の亡霊',bg:5,story:'上るほど、足元が遠くなる。',rows:M("................",
+"............G...",
+"...........BBB..",
+".....^..........",
+".....ZZZ........",
+"..........V....Q",
+".....T....VZZ..Q",
+"....>>>...V.....",
+"....F.....V.....",
+"..........V<....",
+".S....#.........",
+"###PPPPPPPPPPPPP")},
+{id:'q27',name:'真夜中のカデンツァ',bg:4,story:'真夜中の十二番目の鐘が、まだ鳴っていない。',rows:M("................",
+".............G..",
+"............BBB.",
+"................",
+".......<>..F....",
+"................",
+"..<<....BB......",
+"............>>..",
+"....F..<<.......",
+".>>............Q",
+".S....##........",
+"###PPPPPPPPPPPPP")},
+{id:'q28',name:'砂時計の底',bg:0,story:'砂は落ちきった。残るのは細い足場だけ。',rows:M("................",
+".G..............",
+"BBB......F......",
+".........F...F.Q",
+"......CC.......Q",
+"...........Z....",
+"...............I",
+"................",
+"...........CC...",
+"......V.........",
+".S....V#........",
+"###PPPPPPPPPPPPP")},
+{id:'q29',name:'鋼鉄のワルツ',bg:1,story:'鋼の歯車が三拍子で道をふさぐ。',rows:M("................",
+"..G.............",
+".BBB............",
+"...........F...Q",
+".......<>.......",
+".............B..",
+"................",
+"......H><<......",
+".^..F.H.........",
+".<<>............",
+".S.....B........",
+"###PPPPPPPPPPPPP")},
+{id:'q30',name:'凍てつく振り子',bg:2,story:'凍った振り子は、ほんの少しの油断を許さない。',rows:M("................",
+"..........G.....",
+".........BBB....",
+"................",
+"...............I",
+"................",
+".....T.....II..Q",
+"....III..F......",
+"...............Q",
+"..........C.....",
+".S..............",
+"###PPPP#PPPPPPPP")},
+{id:'q31',head:'第七幕　崩壊の鐘 / REQUIEM',name:'鐘楼の鎮魂歌',bg:1,story:'鐘の音が止むまでに、頂へ。',rows:M("................",
+"......G..F......",
+".....BBB........",
+"...........<....",
+"................",
+"......BB.......Q",
+"..B.............",
+"................",
+"....F.BBB.......",
+".............II.",
+".S....###.......",
+"###PPPPPPPPPPPPP")},
+{id:'q32',name:'歯車の墓場',bg:6,story:'壊れた歯車たちが、最後の罠を抱いている。',rows:M("................",
+".......G........",
+"......BBB......^",
+".............BBB",
+".......F..^.....",
+"........ZZZ.....",
+"...............Q",
+"...ZZZ..........",
+"..........B....Q",
+".....#..........",
+".S.^^^^^^^^^^^^^",
+"################")},
+{id:'q33',name:'時間泥棒',bg:0,story:'盗まれた一秒を、取り戻しにいく。',rows:M("................",
+"..........G.....",
+".........BBB....",
+"....V..........Q",
+"....VC.........Q",
+"Z...V....F......",
+"....VII..F......",
+"....V......CCC..",
+"................",
+"......##........",
+".S..............",
+"###PPPPPPPPPPPPP")},
+{id:'q34',name:'錆びた月光',bg:5,story:'錆びた月の光が、足場を照らす。',rows:M("................",
+".....G..........",
+"....BBB.........",
+"....F.....I.....",
+"................",
+".....CC.........",
+".^.........F...Q",
+".CCC............",
+"........C.....^.",
+"......II....<<<.",
+".S..............",
+"###PPPPPPPPPPPPP")},
+{id:'q35',name:'無限回廊',bg:5,story:'終わりのない回廊にも、必ず出口はある。',rows:M("................",
+"...........G....",
+".....F....BBB...",
+"...............Q",
+".......Z........",
+".....F.........Q",
+"...Z............",
+"........V.......",
+".......<V.......",
+"........V...CCC.",
+".S.^^^^BV^^^^^^^",
+"################")},
+{id:'q36',head:'第八幕　零秒の彼方 / BEYOND ZERO',name:'銀の秒読み',bg:2,story:'秒読みが始まった。迷う時間はない。',rows:M("................",
+"...G............",
+"..BBB...........",
+".........II.....",
+"....F...........",
+".............II.",
+".......CC.......",
+"III.............",
+"...............Q",
+"......BB...II...",
+".S..............",
+"###PPPBBPPPPPPPP")},
+{id:'q37',name:'零秒の約束',bg:3,story:'約束の零秒まで、あとわずか。',rows:M("................",
+".....G..........",
+"....BBB.........",
+".............F..",
+"..........#.....",
+"..........T^...B",
+"........FBBB....",
+"...............Q",
+"....###.........",
+"....F......CC...",
+".S.....#........",
+"###PPPPPPPPPPPPP")},
+{id:'q38',name:'崩れゆく文字盤',bg:2,story:'文字盤が崩れていく。急げ。',rows:M("................",
+"..G.............",
+".BBB............",
+"................",
+".....III......^.",
+"............III.",
+".....III........",
+"....F...........",
+".C....T.........",
+".....BBB..F.....",
+".S..........BB..",
+"###PPPP##PPPPPPP")},
+{id:'q39',name:'終末の振り子',bg:6,story:'最後の振り子が揺れている。',rows:M("................",
+"......G.........",
+".....BBB........",
+".............^..",
+"...........BBB..",
+"................",
+".......ZZ......Q",
+"..B......F......",
+"......Z.........",
+"....F......B...Q",
+".S.^^^^#^^^^^^^^",
+"################")},
+{id:'q40',name:'永遠の一秒',bg:1,story:'永遠に見えた一秒を、ついに越える。',rows:M("................",
+".......G........",
+"....F.BBB.......",
+"....F...........",
+"..>.............",
+"...............Q",
+"......>>........",
+"............IIIQ",
+"......II........",
+"....F.......BBB.",
+".S.....I........",
+"###PPPPPPPPPPPPP")}
 ];
 
 const CODE_TILES='.#B?UJIC^-oESG~HPFT><ZVQ';
@@ -619,7 +860,7 @@ const SKINS=[
 const buildHero=k=>LEGS.map(l=>{const r=sprite(heroRows(l,k.c,k.C,k.top));return[flip(r),r]});
 const HERO=[buildHero(SKINS[0]),buildHero({c:'e',C:'E'})];
 let sk=load('skin',{own:[0],cur:0,last:0,bonus:0});
-if(!Array.isArray(sk.own)||!sk.own.includes(0))sk.own=[0];if(!(sk.cur in SKINS)||!sk.own.includes(sk.cur))sk.cur=0;sk.last=+sk.last||0;sk.bonus=+sk.bonus||0;
+if(!Array.isArray(sk.own)||!sk.own.includes(0))sk.own=[0];if(!(sk.cur in SKINS)||!sk.own.includes(sk.cur))sk.cur=0;sk.last=+sk.last||0;window.hadBonus=(+sk.bonus>0);if(window.hadBonus){sk.bonus=0;keep('skin',sk)}sk.bonus=0;
 HERO[0]=buildHero(SKINS[sk.cur]);
 function skinCv(i,z){const k=SKINS[i],r=heroRows(LEGS[0],k.c,k.C,k.top);const cv=sprite(r),o=document.createElement('canvas');o.width=cv.width*z;o.height=cv.height*z;const x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,o.width,o.height);o.style.width=o.width+'px';o.style.height=o.height+'px';return o}
 function setSkin(i){sk.cur=i;HERO[0]=buildHero(SKINS[i]);keep('skin',sk);renderGacha()}
@@ -639,7 +880,7 @@ $('groll').onclick=()=>{
   const pool=SKINS.map((k,i)=>[i,k.w]).filter(x=>x[1]>0),tot=pool.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot,pick=pool[0][0];
   for(const[i,w]of pool){if((r-=w)<0){pick=i;break}}
   sk.last=Date.now();let note;
-  if(sk.own.includes(pick)){sk.bonus+=3;note=SKINS[pick].n+'！ ダブりなのでポイント+3'}
+  if(sk.own.includes(pick)){note=SKINS[pick].n+'！ ダブりでした'}
   else{sk.own.push(pick);sk.cur=pick;HERO[0]=buildHero(SKINS[pick]);note=SKINS[pick].n+'をゲット！ つかい中にしました'}
   keep('skin',sk);renderGacha();$('gmsg').textContent=note;beep('coin');if(window.syncMe)syncMe()};
 const THUMBS=new Map();
@@ -772,7 +1013,8 @@ function finish(){
   if(won&&!l.test){const ck=l.key||l.id;if(ck&&l.uid!==myId){const prev=me().clears[ck];if(!prev||t<prev)mutate(d=>d.clears[ck]=t)}
     if(window.onClear)onClear(l,t)}
   if(won&&l.test){verified=l.rows.join('\n');text+='。クリア確認できたので保存できます。'}
-  if(won&&l.id==='q20')text+='。最後の歯車がはまり、大時計が動き出した！ 積み木の国に時が戻りました。';
+  if(won&&l.id==='q20')text+='。最後の歯車がはまり、大時計が動き出した！ ……けれど、針は逆に回りはじめた。裏文字盤への扉がひらく。';
+  if(won&&l.id==='q40')text+='。永遠の一秒を越えた！ 積み木の国に、本当の時が戻りました。';
   $('rtext').textContent=text;
   const i=QUEST.findIndex(q=>q.id===l.id),next=$('rnext');
   if(l.test){next.textContent='編集にもどる';next.onclick=()=>go('make')}
@@ -923,9 +1165,9 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
 
   /* ----- points ----- */
   const pts=()=>{const k=Object.keys(me().clears);const q=k.filter(x=>/^q\d+$/.test(x)).length,g=k.filter(x=>x.startsWith('g:')).length;
-    return{q,g,pts:q*10+g*5+(load('skin',{}).bonus|0)}};
+    return{q,g,pts:q*10+g*5}};
   let syncing=null;
-  window.syncMe=()=>{const p=pts();if(!p.pts&&!p.q&&!p.g)return;clearTimeout(syncing);
+  window.syncMe=()=>{const p=pts();if(!p.pts&&!p.q&&!p.g&&!window.hadBonus)return;clearTimeout(syncing);
     syncing=setTimeout(()=>J('players/'+uid,{method:'PUT',body:JSON.stringify({by:nick(),pts:p.pts,q:p.q,g:p.g,at:{'.sv':'timestamp'}})}).catch(()=>{}),400)};
 
   /* ----- modal: times + comments ----- */
@@ -1034,11 +1276,11 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
   rh.append(el('h2','プレイヤーランキング'),btn('更新',()=>loadRank()));
   const th=el('thead'),trh=el('tr');['順位','なまえ','ポイント','クエスト','みんなの'].forEach(x=>trh.append(el('th',x)));th.append(trh);rt.append(th,rtb);
   const wrap=el('div',null,'tbl');wrap.append(rt);
-  rs.append(rh,el('p','ポイント: クエスト1面クリアで10点、みんなのステージ1面クリアで5点(初クリアのみ)、ガチャのダブりで3点。','mute'),rmsg,wrap);
+  rs.append(rh,el('p','ポイント: クエスト1面クリアで10点、みんなのステージ1面クリアで5点(初クリアのみ)、ガチャではポイントは増えません。','mute'),rmsg,wrap);
   async function loadRank(){
     rmsg.textContent='読み込み中…';
     try{
-      const p=pts();if(p.pts)await J('players/'+uid,{method:'PUT',body:JSON.stringify({by:nick(),pts:p.pts,q:p.q,g:p.g,at:{'.sv':'timestamp'}})}).catch(()=>{});
+      const p=pts();if(p.pts||window.hadBonus)await J('players/'+uid,{method:'PUT',body:JSON.stringify({by:nick(),pts:p.pts,q:p.q,g:p.g,at:{'.sv':'timestamp'}})}).catch(()=>{});
       const v=await J('players')||{};
       const rows=Object.entries(v).map(([u,x])=>({u,by:String(x.by||'ななし').slice(0,12),pts:+x.pts||0,q:+x.q||0,g:+x.g||0})).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,50);
       rmsg.textContent=rows.length?'':'まだ誰もいません。ステージをクリアしてポイントをためよう！';
