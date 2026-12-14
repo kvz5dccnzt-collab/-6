@@ -82,7 +82,7 @@ body{margin:0}
 <p id="net">接続中…</p><p id="msg" role="status"></p>
 <nav id="tabs"><button data-t="quest" aria-pressed="true">クエスト</button><button data-t="make">つくる</button><button data-t="world">マイステージ</button><button data-t="rank">ランキング</button><button data-t="gacha">ガチャ</button></nav>
 
-<section id="quest"><h2>時計仕掛けの旅路</h2><p class="mute">CLOCKWORK ODYSSEY　止まった大時計と、散らばった40の歯車。<br><small>デモ版なので、全40ステージを最初から遊べます。</small></p><ul class="list" id="qlist"></ul></section>
+<section id="quest"><h2>時計仕掛けの旅路</h2><p class="mute">CLOCKWORK ODYSSEY　止まった大時計と、散らばった50の歯車。<br><small>デモ版なので、全50ステージを最初から遊べます。</small></p><ul class="list" id="qlist"></ul></section>
 
 <section id="make" hidden>
 <div class="row"><input id="sname" class="grow" maxlength="24" placeholder="ステージ名" aria-label="ステージ名"><label for="bgsel"><small>背景</small></label><select id="bgsel"></select></div>
@@ -739,6 +739,127 @@ const QUEST=[
 "....F.......BBB.",
 ".S.....I........",
 "###PPPPPPPPPPPPP")}
+,
+{id:'q41',head:'第九幕　終わらない刻 / ENDLESS',name:'軋む天球儀',bg:3,story:'天球儀が軋む。足場の間隔は、もう容赦がない。',rows:M("................",
+".....G..........",
+"....BBB.........",
+"...........#....",
+".....F..........",
+".......BB.......",
+"...............Q",
+"..##...........Q",
+"........C..F....",
+"........T....#..",
+".S.....###......",
+"###PPPPPPPPPPPPP")},
+{id:'q42',name:'迷子の振り子',bg:6,story:'迷子になった振り子が、道を揺らす。',rows:M("................",
+"..........G.....",
+".........BBB....",
+"................",
+"....BB..........",
+"...........F....",
+"......F..B......",
+".....F........ZQ",
+"........BB.....Q",
+"...BF...........",
+".S..............",
+"###PPPIPPPPPPPPP")},
+{id:'q43',name:'黒鍵の回廊',bg:3,story:'黒い鍵盤の上を、息を止めて渡れ。',rows:M("................",
+"......G.........",
+".....BBB........",
+"................",
+".C......F.......",
+"...............Q",
+".....BB....B.F..",
+"................",
+"....F..........C",
+".........F.....Q",
+".S.^^^I^^^^#^^^^",
+"################")},
+{id:'q44',name:'蒼白の昼下がり',bg:5,story:'静かな昼下がりに、罠だけが目を覚ましている。',rows:M("................",
+".......G........",
+"......BBB.......",
+"^..............Q",
+"CCC.............",
+".......VF......Q",
+"......ZV........",
+".......V..ZZ.F..",
+"....F..V.......I",
+".......V.......Q",
+".S....I....I....",
+"###PPPPPPPPPPPPP")},
+{id:'q45',name:'夜明け前の断崖',bg:1,story:'夜明け前がいちばん暗く、いちばん高い。',rows:M("................",
+"..........G.....",
+".........BBB....",
+"....>...........",
+".......F........",
+"B..............Q",
+"....II..........",
+"...~~~~~~~I~~~~~",
+"...~~~~~~~~~~~~B",
+"...~~~~~~~B~~~~~",
+".S.^^^#^^^^^^^^^",
+"################")},
+{id:'q46',head:'第十幕　時の果て / ETERNITY',name:'白金の螺旋',bg:1,story:'白金の螺旋は、登るほどに細くなる。',rows:M("................",
+"........G.......",
+".......BBB......",
+"..............<.",
+"................",
+"..........I.....",
+"......I........Q",
+"........F.B.....",
+"....F..........I",
+"..........I.....",
+".S....B.........",
+"###PPPPPPPPPPPPP")},
+{id:'q47',name:'忘れられた子守唄',bg:0,story:'誰かの子守唄が、足場を崩していく。',rows:M("................",
+".....G..........",
+"....BBB......^..",
+"...........CCC..",
+"......T........Q",
+".....III.F......",
+"......T.V....^.Q",
+".....IIIV..CCC..",
+"........V.......",
+"....F...V..I....",
+".S....#.V.......",
+"###PPPPPPPPPPPPP")},
+{id:'q48',name:'最後の針',bg:4,story:'最後の針は、一本だけ残された。',rows:M("................",
+"..........G.....",
+".........BBB....",
+"................",
+"....<<<.........",
+".........F.....Q",
+".<....>.........",
+"...........<<...",
+"....F.<........Q",
+".<..............",
+".S....I.........",
+"###PPPPPPPPPPPPP")},
+{id:'q49',name:'終焉のカウントダウン',bg:4,story:'カウントダウンは、もう止まらない。',rows:M("................",
+"....G...........",
+"...BBB..........",
+"..........BB.F..",
+"................",
+"...............<",
+"..........<.....",
+"....>>.....F...Q",
+"..........>.....",
+".....F...^....<<",
+".S.^^^^###^^^^^^",
+"################")},
+{id:'q50',name:'時の彼方へ',bg:0,story:'時の果てには、何があるのだろう。',rows:M("................",
+"...G............",
+"..BBB......F....",
+"...........F....",
+"........CC.F....",
+".............C.Q",
+"...CC...C.......",
+"..........F....Q",
+"........I.......",
+"................",
+".S.....#....CC..",
+"###PPPPPPPPPPPPP")}
 ];
 
 const CODE_TILES='.#B?UJIC^-oESG~HPFT><ZVQ';
@@ -1014,7 +1135,8 @@ function finish(){
     if(window.onClear)onClear(l,t)}
   if(won&&l.test){verified=l.rows.join('\n');text+='。クリア確認できたので保存できます。'}
   if(won&&l.id==='q20')text+='。最後の歯車がはまり、大時計が動き出した！ ……けれど、針は逆に回りはじめた。裏文字盤への扉がひらく。';
-  if(won&&l.id==='q40')text+='。永遠の一秒を越えた！ 積み木の国に、本当の時が戻りました。';
+  if(won&&l.id==='q40')text+='。永遠の一秒を越えた！ ……だが時計の奥に、まだ扉が残っている。';
+  if(won&&l.id==='q50')text+='。時の彼方にたどり着いた！ 積み木の国に、本当の時が戻りました。全ステージ制覇、おめでとう！';
   $('rtext').textContent=text;
   const i=QUEST.findIndex(q=>q.id===l.id),next=$('rnext');
   if(l.test){next.textContent='編集にもどる';next.onclick=()=>go('make')}
@@ -1225,14 +1347,31 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
 
   /* ----- shared stage list ----- */
   const title=document.querySelector('#wl h2');title.textContent='みんなのステージ';
-  const bar=title.parentElement,status=el('p','','mute'),list=el('ul',null,'list');
+  const bar=title.parentElement,status=el('p','','mute'),list=el('ul',null,'list');list.id='sharedlist';
   bar.append(btn('更新',()=>refresh()));
-  bar.after(status,list,el('h2','マイステージ'));
+  const pref=load('sfilter',{f:'all',o:'new'});
+  const mkSel=(label,opts,val,on)=>{const l=el('label',label+' ');const sl=el('select');for(const[v,t]of opts){const o=el('option',t);o.value=v;sl.append(o)}sl.value=val;sl.onchange=()=>on(sl.value);sl.style.padding='6px 8px';sl.id='fsel-'+(label==='表示'?'f':'o');l.append(sl);return l};
+  const fbar=el('div',null,'row');
+  fbar.append(mkSel('表示',[['all','すべて'],['todo','未クリアのみ'],['done','クリアのみ']],pref.f,v=>{pref.f=v;keep('sfilter',pref);draw()}),
+    mkSel('並び',[['new','新着順'],['most','クリアが多い順'],['least','クリアが少ない順']],pref.o,v=>{pref.o=v;keep('sfilter',pref);draw();if(v!=='new')loadCounts()}));
+  bar.after(status,fbar,list,el('h2','マイステージ'));
+  const counts=new Map();let counting=false;
+  async function loadCounts(){
+    if(counting)return;counting=true;
+    const todo=shared.filter(s=>!counts.has(s.id));let i=0;
+    const worker=async()=>{while(i<todo.length){const s=todo[i++];try{const r=await fetch(base+'/times/'+enc('g:'+s.id)+'.json?shallow=true',{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();counts.set(s.id,v?Object.keys(v).length:0)}catch{}}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    counting=false;draw();
+  }
   for(const b of $('tabs').children)if(b.dataset.t==='world'){b.textContent='ステージ';b.addEventListener('click',()=>refresh())}
   $('publish').textContent='投稿する';
   function draw(){
-    list.replaceChildren(...shared.map(s=>{
-      const li=el('li',null,'item'),d=el('div',null,'grow2');d.append(el('h3',s.name||'無題'),el('small',s.by||'ななし','by'));
+    const cl=me().clears;
+    let arr=shared.filter(s=>pref.f==='all'||(pref.f==='done')===!!cl['g:'+s.id]);
+    if(pref.o!=='new')arr=arr.slice().sort((a,b)=>{const x=counts.has(a.id)?counts.get(a.id):(pref.o==='most'?-1:1e9),y=counts.has(b.id)?counts.get(b.id):(pref.o==='most'?-1:1e9);return pref.o==='most'?y-x:x-y});
+    status.textContent=shared.length&&!arr.length?'該当するステージがありません。':(shared.length?'':status.textContent);
+    list.replaceChildren(...arr.map(s=>{
+      const li=el('li',null,'item'),d=el('div',null,'grow2');d.append(el('h3',s.name||'無題'),el('small',(s.by||'ななし')+(counts.has(s.id)?'　クリア'+counts.get(s.id)+'人':'')+(cl['g:'+s.id]?'　✓クリア済み':''),'by'));
       const bs=el('div',null,'row');
       bs.append(btn('あそぶ',()=>play({name:s.name||'無題',rows:s.rows,bg:s.bg,key:'g:'+s.id,uid:'other'}),'pri'),
         btn('改造',()=>{setEditor((s.name+' 改').slice(0,24),s.rows,s.bg);go('make')}),
@@ -1246,7 +1385,7 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
       const r=await J('stages');
       // newest 100 only
       shared=Object.entries(r||{}).map(([id,v])=>{const st=v&&decodeStage(v.code);return st&&{id,...st,code:v.code,by:String(v.by||'').slice(0,12),at:+v.at||0}}).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,100);
-      status.textContent=shared.length?'':'まだ投稿がありません。';draw();
+      status.textContent=shared.length?'':'まだ投稿がありません。';draw();if(pref.o!=='new')loadCounts();
     }catch{status.textContent='読み込めませんでした。通信を確認して「更新」を押してください。'}
   }
   let busy=false;
