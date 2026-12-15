@@ -1121,6 +1121,7 @@ function render(){
   game.p.forEach((p,i)=>{if(p.dead)return;const f=!p.on&&!p.climb?2:(Math.abs(p.vx)>.5||(p.climb&&p.vy))?(game.t>>3)&1:0;
     c.drawImage(HERO[i][f][p.face>0?1:0],Math.round(p.x/2),Math.round(p.y/2)-2)});
   drawLiquid(c,game.g,game.t,.4);
+  if(window.vsDraw)vsDraw(c);
   pixelText(c,'COIN '+game.coins,4,4);
   const t=(game.t/60).toFixed(1);pixelText(c,'TIME '+t,253-(5+t.length)*6,4);
   if(game.won)pixelText(c,'GOAL!',84,76,3,'#ffcd45');
@@ -1129,6 +1130,7 @@ function render(){
 }
 function finish(){
   stop();const won=game.won,t=game.t,l=cur;
+  if(l.vs&&!won&&window.onVsMiss&&onVsMiss())return;
   $('result').hidden=false;$('rtitle').textContent=won?'ゴール！':'ミス！';
   let text=won?'タイム '+sec(t)+'、コイン '+game.coins+'枚':'もう一度チャレンジしよう。';
   if(won&&!l.test){const ck=l.key||l.id;if(ck&&l.uid!==myId){const prev=me().clears[ck];if(!prev||t<prev)mutate(d=>d.clears[ck]=t)}
@@ -1143,6 +1145,7 @@ function finish(){
   else if(l.key){next.textContent='ステージにもどる';next.onclick=()=>{go('world');openStage(l.key)}}
   else if(won&&QUEST[i+1]){next.textContent='次のステージへ';next.onclick=()=>play(QUEST[i+1])}
   else{next.textContent='章の一覧へ';next.onclick=()=>go('quest')}
+  if(l.vs&&won&&window.onVsDone)onVsDone(won,t);
 }
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;
   if(raf){keys.add(e.code);if(/Arrow|Space/.test(e.code))e.preventDefault()}});
@@ -1343,7 +1346,7 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
     window.syncMe();
     openBoard(key,l.name,{t});
   };
-  const oldRestart=restart;restart=function(){recNow.hidden=true;return oldRestart.apply(this,arguments)};
+  const oldRestart=restart;restart=function(){recNow.hidden=true;if(window.__vsPenalty)window.__vsPenalty();return oldRestart.apply(this,arguments)};
 
   /* ----- shared stage list ----- */
   const title=document.querySelector('#wl h2');title.textContent='みんなのステージ';
@@ -1427,6 +1430,252 @@ const DB_URL='https://blockeeeer-b54d3-default-rtdb.asia-southeast1.firebasedata
     }catch{rmsg.textContent='読み込めませんでした。通信を確認してください。'}
   }
   const prevTab=window.onTab;window.onTab=t=>{if(prevTab)prevTab(t);if(t==='rank')loadRank()};
+  /* ===== random stages + race mode (online / CPU / solo) ===== */
+  const xr=seed=>{let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}};
+  const DIFF={
+    easy:{n:'かんたん',d:.15,slack:2,types:['B','#','B','I'],ups:[2,2,2,1,1],hop:3.2},
+    normal:{n:'ふつう',d:.5,slack:1,types:['B','I','C','>','<'],ups:[2,2,1,1,1,0],hop:2.5},
+    hard:{n:'むずかしい',d:.95,slack:0,types:['C','Z','I','>','<','B'],ups:[2,2,1,1,1,0,-1],hop:1.9},
+    oni:{n:'鬼',d:1.4,slack:0,types:['C','Z','I','>','<'],ups:[2,2,1,1,0,-1],hop:1.6}};
+  function tryGen(seed,K){
+    const D=DIFF[K],d=D.d,R=xr(seed),rnd=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+    const g=Array.from({length:12},()=>Array(16).fill('.'));
+    const at=(r,c)=>g[r]&&g[r][c],put=(r,c,ch)=>{if(r>=0&&r<12&&c>=0&&c<16)g[r][c]=ch};
+    const haz=pick(K==='easy'?['P']:['P','^','P']);
+    for(let c=0;c<16;c++)g[11][c]=haz==='P'?'P':'#';
+    if(haz==='^')for(let c=4;c<16;c++)g[10][c]='^';
+    for(let c=0;c<3;c++)g[11][c]='#';
+    put(10,1,'S');
+    const plats=[{row:11,c0:0,c1:2}];let cur=plats[0],dir=1,hops=0;
+    const MG={2:4,1:5,0:5,'-1':6};
+    while(cur.row>2&&hops<14){
+      let u=pick(D.ups);
+      if(cur.row-u<=2||cur.row<=4)u=Math.min(2,cur.row-2);
+      if(u<=0&&cur.row<=5)u=1;
+      if(cur.row-u<2)u=cur.row-2;
+      const mg=MG[u];
+      let gap=mg-(K==='oni'?(R()<.5?0:1):(R()<.35+.5*Math.min(d,1)?1:2))-(R()<.2?1:0)-(D.slack>1?1:0);
+      gap=Math.max(1,gap);
+      const last=cur.row-u<=2;
+      if(last&&cur.row-u!==2)return null;
+      const w=last?3:(R()<.08+.3*Math.min(d,1)?1:(R()<.5?2:3));
+      let c0,c1;
+      const place=dr=>{if(dr>0){c0=cur.c1+gap+1;c1=c0+w-1}else{c1=cur.c0-gap-1;c0=c1-w+1}};
+      place(dir);
+      if(c1>15||c0<0||(R()<.12&&!last)){dir=-dir;place(dir)}
+      if(c1>15||c0<0)return null;
+      const row=cur.row-u;
+      for(const p of plats){if(p.row===row&&!(p.c1<c0-1||p.c0>c1+1))return null;if(Math.abs(p.row-row)<=1&&p.row!==row&&!(p.c1<c0||p.c0>c1))return null}
+      let t=last?'B':pick(D.types);if(!last&&hops===0)t=pick(['B','#']);
+      const np={row,c0,c1,t,dir,gap,u,w};plats.push(np);cur=np;hops++;
+    }
+    if(cur.row!==2)return null;
+    for(let i=1;i<plats.length;i++){const a=plats[i-1],b=plats[i];
+      const lo=Math.min(a.dir===undefined?a.c1:(b.c0>a.c1?a.c1:a.c0),b.c0>a.c1?b.c0:b.c1),hi=Math.max(b.c0>a.c1?a.c1:a.c0,b.c0>a.c1?b.c0:b.c1);
+      const c1=b.c0>a.c1?a.c1:b.c1,c2=b.c0>a.c1?b.c0:a.c0;const L=Math.min(c1,c2),Hh=Math.max(c1,c2);
+      for(const p of plats){if(p===a||p===b)continue;if(p.c1<L||p.c0>Hh)continue;if(p.row>=a.row-3&&p.row<=a.row-1)return null}}
+    for(let i=1;i<plats.length;i++){const p=plats[i];for(let c=p.c0;c<=p.c1;c++){let ch=p.t;if(ch==='>'||ch==='<')ch=p.dir>0?(R()<.7?'<':'>'):(R()<.7?'>':'<');put(p.row,c,ch)}}
+    const lastP=plats[plats.length-1];put(1,lastP.c0+1,'G');
+    const n=(a,b)=>Math.round(a+(b-a)*d),mids=plats.slice(2,-1);
+    for(let i=0;i<n(0,3);i++){const k=rnd(1,plats.length-2),a=plats[k],b=plats[k+1];const r=Math.min(a.row,b.row)-1-rnd(0,1),c=Math.round(((a.c0+a.c1)/2+(b.c0+b.c1)/2)/2);if(at(r,c)==='.'&&r>=1)put(r,c,'F')}
+    for(let i=0;i<n(0,3)&&mids.length;i++){const p=pick(mids);if(p.w>=3){const c=p.dir>0?p.c1:p.c0;if(at(p.row-1,c)==='.')put(p.row-1,c,'^')}}
+    for(let i=0;i<n(0,2)&&mids.length;i++){const p=pick(mids);if(p.w>=3&&p.t!=='C'&&p.t!=='Z'&&at(p.row-1,p.c0+1)==='.')put(p.row-1,p.c0+1,R()<.5+.3*Math.min(d,1)?'T':'E')}
+    for(let i=0;i<n(0,2)&&mids.length;i++){const p=pick(mids),r=p.row-1;if(p.c1<13&&at(r,15)==='.'&&r>=3)put(r,15,'Q')}
+    return{rows:g.map(r=>r.join('')),plats:plats.length-1,targets:plats.slice(1).map(p=>({row:p.row,c0:p.c0,c1:p.c1}))};
+  }
+  function genStage(seed,K){for(let k=0;k<1500;k++){const r=tryGen(seed+k*7919,K);if(r&&r.plats>=(K==='easy'?4:5))return{...r,bg:(seed+k)%7}}return null}
+  window.__genStage=genStage;
+  const mkLevel=(seed,K,vs)=>{const s=genStage(seed,K);return{name:'ランダム No.'+seed+'（'+DIFF[K].n+'）',story:'',rows:s.rows,bg:s.bg,targets:s.targets,vs}};
+
+  /* ----- UI ----- */
+  const tabBtn=el('button','対戦');tabBtn.dataset.t='vs';$('tabs').append(tabBtn);
+  tabBtn.onclick=()=>{openKey=null;go('vs')};
+  const sec=el('section');sec.id='vs';sec.hidden=true;document.querySelector('.wrap').append(sec);
+  const stat=load('vsstat',{w:0,l:0});
+  const dsel=el('select');dsel.id='vsdiff';dsel.style.padding='6px 8px';for(const k in DIFF){const o=el('option',DIFF[k].n);o.value=k;dsel.append(o)}dsel.value=load('vsdiff','normal');
+  dsel.onchange=()=>keep('vsdiff',dsel.value);
+  const vmsg=el('p','','mute');vmsg.setAttribute('role','status');vmsg.style.minHeight='1.6em';
+  const sc=el('p','');
+  const bOnline=btn('オンライン対戦',()=>onlineMatch(),'pri'),bCpu=btn('CPUと対戦',()=>startCpu()),bSolo=btn('ひとりで遊ぶ',()=>startSolo()),bCancel=btn('やめる',()=>cancelMatch());
+  bCancel.hidden=true;
+  const brow=el('div',null,'row');brow.append(bOnline,bCpu,bSolo,bCancel);
+  const seedIn=el('input');seedIn.placeholder='ステージ番号';seedIn.inputMode='numeric';seedIn.style.width='9em';
+  const bSeed=btn('この番号で遊ぶ',()=>{const n=parseInt(seedIn.value,10);if(n>0)startSolo(n)});
+  const srow=el('div',null,'row');srow.append(seedIn,bSeed);
+  sec.append(el('h2','ランダム＆対戦'),el('p','遊ぶたびに新しいステージが作られます。同じ難しさを選んだ人と、どちらが早くゴールできるか競います。相手がいないときはCPUと対戦します。','mute'),
+    el('div',null,'row'),sc,vmsg,brow,el('h3','ステージ番号で遊ぶ'),srow);
+  sec.children[2].append(el('label','難しさ '),dsel);
+  const showStat=()=>sc.textContent='対戦成績: '+stat.w+'勝 '+stat.l+'敗';showStat();
+  const info=el('p','','mute');info.id='vsinfo';$('story').after(info);
+  const bGive=btn('あきらめる',()=>giveUp());bGive.id='vsgive';bGive.hidden=true;info.after(bGive);
+  function giveUp(){
+    if(!vs||vs.done)return;
+    if(vs.mode==='online'){J('rooms/'+vs.room+'/r/'+uid,{method:'PUT',body:JSON.stringify({t:1e9,by:nick()})}).catch(()=>{});stat.l++;keep('vsstat',stat);showStat();endRace();go('vs');setMsg('あきらめました。');return}
+    const K=vs.K,m=vs.mode;endRace();if(m==='cpu')startCpu();else startSolo();
+  }
+
+  /* ----- race state ----- */
+  let vs=null,timers=[],ghostImgs=null;
+  const clearTimers=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
+  const T0=()=>({x:37,y:324});
+  const standPt=p=>({x:Math.round((p.c0+p.c1+1)/2*32-11),y:(p.row-1)*32+4});
+  const cpuPos=(lv,secs)=>{ // CPU ghost: walks the platform chain
+    const pts=[T0(),...lv.targets.map(standPt)],hop=DIFF[vs.K].hop*vs.cpuF,seg=secs/hop;
+    if(seg>=pts.length-1)return{...pts[pts.length-1],k:pts.length-1,done:true};
+    const i=Math.floor(seg),s=seg-i,a=pts[i],b=pts[i+1];
+    const m=Math.min(1,Math.max(0,(s-.35)/.65));
+    return{x:a.x+(b.x-a.x)*m,y:a.y+(b.y-a.y)*m-70*4*m*(1-m)*(m>0&&m<1?1:0),k:i+(m>=1?1:0),done:false};
+  };
+  const cpuTotal=()=>(vs.lv.targets.length*DIFF[vs.K].hop*vs.cpuF);
+  const myTime=()=>vs.acc+(game?game.t:0);
+  window.vsDraw=c=>{
+    if(!vs||cur!==vs.lv)return;
+    const o=vs.opp;if(!o||o.x==null)return;
+    c.save();c.globalAlpha=.55;const f=(game.t>>3)&1;
+    c.drawImage(HERO[1][f][1],Math.round(o.x/2),Math.round(o.y/2)-2);c.restore();
+  };
+  function begin(lv,mode,extra){
+    clearTimers();bGive.hidden=false;bGive.textContent=mode==='online'?'あきらめる（負けになります）':'あきらめて別のステージ';
+    vs={lv,K:lv.vs.K,mode,acc:0,opp:{x:null,y:null,k:0,fin:null,last:Date.now()},done:false,cpuF:.9+Math.random()*.3,...extra};
+    cur=lv;two=false;play(lv);stop();
+    let n=3;const c=$('cv').getContext('2d');
+    const draw=()=>{render();pixelText(c,n>0?String(n):'GO!',n>0?118:98,70,4,'#fff')};
+    draw();
+    timers.push(setInterval(()=>{
+      n--;if(n<0){clearTimers();startRun();return}draw()},800));
+  }
+  function startRun(){
+    last=performance.now();acc=0;raf=requestAnimationFrame(loop);vs.t0=Date.now();
+    timers.push(setInterval(tickRace,200));
+    if(vs.mode==='online')timers.push(setInterval(sendProg,700),setInterval(pollOpp,700));
+  }
+  const mykIndex=()=>{const p=game&&game.p[0];if(!p||!p.on)return vs.myk||0;const col=Math.floor((p.x+10)/32),row=Math.floor((p.y+10)/32);const ts=vs.lv.targets;for(let i=ts.length-1;i>=0;i--)if(ts[i].row-1===row&&col>=ts[i].c0&&col<=ts[i].c1){vs.myk=Math.max(vs.myk||0,i+1);break}return vs.myk||0};
+  function tickRace(){
+    if(!vs||vs.done||!game)return;
+    const secs=myTime()/60,tot=vs.lv.targets.length;
+    let oppTxt='';
+    if(vs.mode==='cpu'){const o=cpuPos(vs.lv,(Date.now()-vs.t0)/1000);vs.opp.x=o.x;vs.opp.y=o.y;vs.opp.k=o.k;
+      if(o.done&&vs.opp.fin==null){vs.opp.fin=cpuTotal()*60;}
+      oppTxt='CPU '+Math.min(vs.opp.k,tot)+'/'+tot+(vs.opp.fin!=null?'（ゴール '+(vs.opp.fin/60).toFixed(1)+'秒）':'');}
+    else if(vs.mode==='online'){oppTxt='相手 '+Math.min(vs.opp.k,tot)+'/'+tot+(vs.opp.fin!=null?'（ゴール '+(vs.opp.fin/60).toFixed(1)+'秒）':'');
+      if(vs.opp.fin==null&&Date.now()-vs.opp.last>12000)oppTxt='相手との通信が切れました';}
+    info.textContent='あなた '+Math.min(mykIndex(),tot)+'/'+tot+'　'+secs.toFixed(1)+'秒　'+oppTxt;
+  }
+  // loss: keep the clock running, retry immediately
+  window.onVsMiss=()=>{if(!vs||vs.done)return false;vs.acc+=game.t;setTimeout(()=>{if(vs&&!vs.done&&cur===vs.lv){game=newGame(cur.rows,1);$('result').hidden=true;last=performance.now();acc=0;raf=requestAnimationFrame(loop)}},700);return true};
+  window.onVsDone=(won,t)=>{
+    if(!vs||vs.done)return;vs.done=true;clearTimers();
+    const total=vs.acc+t;vs.myT=total;
+    const finish=()=>{
+      const o=vs.opp.fin,mine=total;let title,text;
+      if(o==null){title='ゴール！';text='あなたのタイム '+(mine/60).toFixed(1)+'秒'+(vs.mode==='solo'?'':'。相手はまだゴールしていません。')}
+      else if(mine<=o){title='かち！';text='あなた '+(mine/60).toFixed(1)+'秒　相手 '+(o/60).toFixed(1)+'秒';stat.w++}
+      else{title='まけ…';text='あなた '+(mine/60).toFixed(1)+'秒　相手 '+(o/60).toFixed(1)+'秒';stat.l++}
+      if(o!=null){keep('vsstat',stat);showStat()}
+      $('rtitle').textContent=title;$('rtext').textContent=text;
+      const nx=$('rnext');nx.textContent='対戦メニューへ';nx.onclick=()=>{endRace();go('vs')};
+    };
+    if(vs.mode==='cpu'){
+      // CPU finishes at its own pace; if it is not done yet, the player wins
+      const cpuT=cpuTotal()*60,elapsedReal=(Date.now()-vs.t0)/1000*60;
+      vs.opp.fin=Math.max(cpuT,0);
+      if(total<cpuT||elapsedReal<cpuT)vs.opp.fin=cpuT;
+      finish();
+    }
+    else if(vs.mode==='online'){
+      J('rooms/'+vs.room+'/r/'+uid,{method:'PUT',body:JSON.stringify({t:total,by:nick()})}).catch(()=>{});
+      $('rtitle').textContent='ゴール！';$('rtext').textContent='あなた '+(total/60).toFixed(1)+'秒。相手の結果を待っています…';
+      const nx=$('rnext');nx.textContent='対戦メニューへ';nx.onclick=()=>{endRace();go('vs')};
+      let tries=0;const w=setInterval(async()=>{
+        tries++;await pollOpp();
+        if(vs&&(vs.opp.fin!=null||tries>45||(Date.now()-vs.opp.last>14000))){clearInterval(w);if(vs){if(vs.opp.fin==null){vs.opp.fin=1e9;}finish();}}
+      },1000);timers.push(w);
+    }
+    else finish();
+  };
+  function endRace(){clearTimers();bGive.hidden=true;if(vs&&vs.mode==='online'&&vs.room&&vs.done)J('rooms/'+vs.room,{method:'DELETE'}).catch(()=>{});info.textContent='';vs=null}
+  addEventListener('pagehide',()=>{if(mm.on)cancelMatch(true)});
+
+  window.__vsPenalty=()=>{if(vs&&!vs.done&&game&&game.t&&cur===vs.lv)vs.acc+=game.t};
+  const oldGo=go;go=function(t){
+    if(vs&&!vs.done&&t!=='play'&&t!=='vs-internal'){
+      if(vs.mode==='online'){J('rooms/'+vs.room+'/r/'+uid,{method:'PUT',body:JSON.stringify({t:1e9,by:nick()})}).catch(()=>{});stat.l++;keep('vsstat',stat);showStat()}
+      endRace();
+    }
+    return oldGo.apply(this,arguments)};
+  const newSeed=()=>1000+Math.floor(Math.random()*899000);
+  function startSolo(seed){const K=dsel.value;vs=null;const lv=mkLevel(seed||newSeed(),K,{K});begin(lv,'solo');}
+  function startCpu(seed){const K=dsel.value;const lv=mkLevel(seed||newSeed(),K,{K});begin(lv,'cpu')}
+
+  /* ----- online matchmaking (Firebase REST, polling) ----- */
+  const mm={on:false,K:null,loops:[]};
+  function setMsg(t){vmsg.textContent=t}
+  function setBusy(b){mm.on=b;bCancel.hidden=!b;bOnline.disabled=b;bCpu.disabled=b;bSolo.disabled=b}
+  async function cancelMatch(silent){
+    mm.loops.forEach(clearInterval);mm.loops=[];mm.gen=(mm.gen||0)+1;
+    if(mm.on)J('lobby/'+uid,{method:'DELETE'}).catch(()=>{});
+    setBusy(false);if(!silent)setMsg('やめました。')}
+  async function onlineMatch(){
+    const K=dsel.value;mm.K=K;mm.gen=(mm.gen||0)+1;const gen=mm.gen;setBusy(true);setMsg('対戦相手をさがしています…（約10秒）');
+    const alive=()=>mm.on&&mm.gen===gen;
+    try{
+      await J('lobby/'+uid,{method:'PATCH',body:JSON.stringify({d:K,by:nick(),at:{'.sv':'timestamp'}})});
+      const lobby=await J('lobby')||{};const me0=lobby[uid]||{};const now=+me0.at||Date.now();
+      const cands=Object.entries(lobby).filter(([u,v])=>u!==uid&&v&&v.d===K&&!v.room&&now-(+v.at||0)<9000).sort((a,b)=>(+a[1].at)-(+b[1].at));
+      if(!alive())return;
+      for(const [cu] of cands){
+        if(!alive())return;
+        await J('lobby/'+cu+'/joiners/'+uid,{method:'PUT',body:'true'}).catch(()=>{});
+        for(let i=0;i<5&&alive();i++){
+          await new Promise(r=>setTimeout(r,800));
+          const rm=await J('lobby/'+cu+'/room').catch(()=>null);
+          if(rm){if(rm.with===uid){await J('lobby/'+uid,{method:'DELETE'}).catch(()=>{});setBusy(false);return joinRoom(rm.id,K)}break}
+        }
+        J('lobby/'+cu+'/joiners/'+uid,{method:'DELETE'}).catch(()=>{});
+      }
+    }catch{setBusy(false);setMsg('通信できませんでした。CPUと対戦するか、あとでもう一度。');return}
+    if(!alive())return;
+    // become the waiting side
+    let t=0;
+    const iv=setInterval(async()=>{
+      if(!alive()){clearInterval(iv);return}
+      t++;
+      try{
+        await J('lobby/'+uid,{method:'PATCH',body:JSON.stringify({at:{'.sv':'timestamp'},by:nick(),d:K})});
+        const me1=await J('lobby/'+uid)||{};
+        const js=Object.keys(me1.joiners||{}).sort();
+        if(js.length&&alive()){
+          clearInterval(iv);
+          const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join(''),seed=newSeed();
+          await J('rooms/'+id,{method:'PUT',body:JSON.stringify({seed,d:K,a:uid,b:js[0],at:{'.sv':'timestamp'}})});
+          await J('lobby/'+uid+'/room',{method:'PUT',body:JSON.stringify({id,with:js[0]})});
+          setTimeout(()=>J('lobby/'+uid,{method:'DELETE'}).catch(()=>{}),4000);
+          setBusy(false);return joinRoom(id,K,seed);
+        }
+      }catch{}
+      if(t>=9&&alive()){clearInterval(iv);J('lobby/'+uid,{method:'DELETE'}).catch(()=>{});setBusy(false);setMsg('対戦相手が見つからないので、CPUと対戦します。');startCpu()}
+    },1100);
+    mm.loops.push(iv);
+  }
+  async function joinRoom(id,K,seed){
+    try{if(seed==null){const r=await J('rooms/'+id);if(!r)throw 0;seed=+r.seed;K=r.d||K}}catch{setMsg('部屋に入れませんでした。もう一度。');return}
+    setMsg('対戦開始！');
+    begin(mkLevel(seed,K,{K}),'online',{room:id});
+  }
+  async function sendProg(){
+    if(!vs||vs.done||!game||vs.mode!=='online')return;const p=game.p[0];
+    J('rooms/'+vs.room+'/p/'+uid,{method:'PUT',body:JSON.stringify({x:Math.round(p.x),y:Math.round(p.y),k:mykIndex(),at:{'.sv':'timestamp'}})}).catch(()=>{});
+  }
+  async function pollOpp(){
+    if(!vs||vs.mode!=='online')return;
+    try{
+      const r=await J('rooms/'+vs.room);if(!r)return;
+      const p=r.p||{},res=r.r||{};
+      for(const u in p)if(u!==uid){const o=p[u];if(vs.opp.x==null){vs.opp.x=+o.x;vs.opp.y=+o.y}else{vs.opp.x+=(+o.x-vs.opp.x)*.6;vs.opp.y+=(+o.y-vs.opp.y)*.6}vs.opp.k=+o.k||0;if(o.at!==vs.opp.lastAt){vs.opp.lastAt=o.at;vs.opp.last=Date.now()}}
+      for(const u in res)if(u!==uid&&vs.opp.fin==null){vs.opp.fin=+res[u].t}
+    }catch{}
+  }
+
   refresh();window.syncMe();
 })();
 </script>
